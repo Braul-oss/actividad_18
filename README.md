@@ -34,7 +34,7 @@ No se necesita Android Studio ni Xcode para ejecutarlo con Expo Go.
 ## Instalación
 
 ```bash
-cd actividad_17_aplicacion_movil
+cd actividad_18
 npm install
 ```
 
@@ -82,6 +82,39 @@ Abre http://localhost:8081. Para que se vea como en un teléfono, usa las herram
 2. Toca un resultado para ver su clima.
 3. En la pantalla de clima, toca **↻ Actualizar** o desliza hacia abajo para obtener datos nuevos.
 4. Usa la flecha ← para volver a la búsqueda.
+
+## Reportes de clima en la nube (Supabase) — Actividad 18
+
+La app sincroniza **reportes de clima** con Supabase: cualquiera puede consultarlos, y con una cuenta se pueden enviar (POST) y editar los propios (PATCH). La autorización la aplica el servidor con RLS. Sin configurar Supabase, el resto de la app funciona igual y la pantalla de reportes lo indica.
+
+- **Documentación de la actividad:** [docs/07-integracion-nube.md](docs/07-integracion-nube.md). Incluye funcionalidad, endpoints, flujo, seguridad, matriz de pruebas y explicación.
+- **Evidencias:** capturas en `evidencias/capturas/` y salidas de las pruebas en `evidencias/pruebas/`.
+- **Entrega:** `entrega/Actividad18-Sincronizacion-ClimaYa.pdf` (`npm run entrega18:pdf`).
+
+### Configuración
+
+1. Crea un proyecto en [supabase.com](https://supabase.com).
+2. Aplica la migración `supabase/migrations/20261205000000_reports.sql`, con `npx supabase db push --remote` o desde **SQL Editor**.
+3. Copia `.env.example` como `.env.local` y completa la URL y la clave publicable.
+4. Reinicia Expo.
+
+Nunca uses una clave secreta en `.env.local`: la app la rechaza, porque esos valores viajan dentro de la aplicación.
+
+### Scripts de la actividad 18
+
+| Comando | Descripción |
+|---------|-------------|
+| `npm run test:integration` | Pruebas contra el proyecto real de Supabase y Open-Meteo |
+| `node scripts/demo-endpoints.mjs` | Llama a cada endpoint sin la app y muestra el código HTTP, sin imprimir claves ni tokens |
+| `node scripts/sembrar-reportes.mjs` | Crea reportes de ejemplo desde otra cuenta, como si vinieran de otro dispositivo |
+| `node scripts/evidencias/capturar.js` | Recorre la app en el emulador de Android y toma las capturas (requiere Metro en el puerto 8090) |
+| `npm run entrega18:pdf` | Genera el PDF de entrega de la actividad 18 |
+
+Para borrar los datos de las pruebas automáticas, ejecuta en el SQL Editor:
+
+```sql
+delete from public.reports where comment like 'PRUEBA_AUTOMATIZADA%';
+```
 
 ## Tecnologías
 

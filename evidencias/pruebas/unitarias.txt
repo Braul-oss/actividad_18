@@ -1,0 +1,91 @@
+Pruebas unitarias (jest) — 2026-12-06T03:11:06.106Z
+
+__tests__/reportValidation.test.ts: 26/26 aprobadas
+  ✓ validateReport › acepta un reporte completo y normaliza el texto
+  ✓ validateReport › señala todos los campos de un reporte vacío
+  ✓ validateReport › rechaza ciudad muy corta
+  ✓ validateReport › rechaza ciudad con caracteres no permitidos
+  ✓ validateReport › rechaza condición desconocida
+  ✓ validateReport › rechaza comentario corto
+  ✓ validateReport › rechaza comentario solo con espacios
+  ✓ validateReport › rechaza comentario muy largo
+  ✓ validateReport › rechaza temperatura no numérica
+  ✓ validateReport › rechaza temperatura fuera de rango
+  ✓ validateReport › rechaza latitud sin longitud
+  ✓ validateReport › rechaza coordenadas imposibles
+  ✓ parseTemperature › convierte ""
+  ✓ parseTemperature › convierte "18"
+  ✓ parseTemperature › convierte "-2.5"
+  ✓ parseTemperature › convierte "60"
+  ✓ validateCredentials › normaliza el correo
+  ✓ validateCredentials › rechaza el correo ""
+  ✓ validateCredentials › rechaza el correo "ana"
+  ✓ validateCredentials › rechaza el correo "ana@"
+  ✓ validateCredentials › rechaza el correo "@correo.mx"
+  ✓ validateCredentials › rechaza el correo "ana@correo"
+  ✓ validateCredentials › rechaza el correo "a b@correo.mx"
+  ✓ validateCredentials › exige longitud mínima solo al crear la cuenta
+  ✓ validateCredentials › exige contraseña
+  ✓ isUuid › reconoce identificadores válidos
+__tests__/validation.test.ts: 32/32 aprobadas
+__tests__/parsers.test.ts: 13/13 aprobadas
+__tests__/http.test.ts: 17/17 aprobadas
+__tests__/reports.test.ts: 56/56 aprobadas
+  ✓ parseSupabaseConfig › acepta un proyecto de Supabase por HTTPS
+  ✓ parseSupabaseConfig › rechaza sin HTTPS
+  ✓ parseSupabaseConfig › rechaza otro dominio
+  ✓ parseSupabaseConfig › rechaza usuario en la URL
+  ✓ parseSupabaseConfig › rechaza sin URL
+  ✓ parseSupabaseConfig › rechaza sin clave
+  ✓ parseSupabaseConfig › rechaza clave secreta
+  ✓ parseSupabaseConfig › rechaza clave service_role
+  ✓ createGuardedFetch › no envía nada a otro host
+  ✓ createGuardedFetch › no envía nada a HTTP sin cifrar
+  ✓ createGuardedFetch › no envía nada a host parecido
+  ✓ createGuardedFetch › no envía nada a usuario en la URL
+  ✓ createGuardedFetch › corta las solicitudes que tardan demasiado
+  ✓ createGuardedFetch › aplica el límite local sin llamar a la red
+  ✓ listReports › consulta con GET los más recientes
+  ✓ listReports › filtra por ciudad codificando el valor
+  ✓ listReports › descarta registros con estructura inesperada
+  ✓ listReports › traduce una falla de red
+  ✓ listReports › traduce HTTP 500 a server
+  ✓ listReports › traduce HTTP 503 a server
+  ✓ listReports › traduce HTTP 429 a rate_limit
+  ✓ listReports › traduce HTTP 401 a unauthorized
+  ✓ listReports › traduce HTTP 403 a forbidden
+  ✓ listReports › no muestra el detalle técnico del servidor
+  ✓ listReports › informa cuando la respuesta no es JSON
+  ✓ createReport › envía un POST sin dueño ni identificador
+  ✓ createReport › no llama al servicio si los datos están incompletos
+  ✓ createReport › no reintenta un POST fallido, para no duplicar el registro
+  ✓ createReport › informa cuando el servidor exige sesión
+  ✓ createReport › informa cuando el servidor lo prohíbe
+  ✓ createReport › informa cuando el servidor rechaza los datos
+  ✓ createReport › rechaza una respuesta con estructura inesperada
+  ✓ updateReport › envía un PATCH solo con los datos editables
+  ✓ updateReport › informa como prohibido cuando el servidor no modifica ninguna fila
+  ✓ updateReport › rechaza un identificador inválido sin llamar al servicio
+  ✓ getReport › devuelve null si no existe
+  ✓ parseReport › rechaza sin identificador válido
+  ✓ parseReport › rechaza condición desconocida
+  ✓ parseReport › rechaza temperatura no numérica
+  ✓ parseReport › rechaza nulo
+  ✓ autenticación › inicia sesión contra el servicio con los datos validados
+  ✓ autenticación › no llama al servicio con un correo inválido
+  ✓ autenticación › muestra un mensaje genérico ante credenciales incorrectas
+  ✓ autenticación › indica cuando el registro requiere confirmar el correo
+  ✓ autenticación › indica cuando el registro inicia sesión de inmediato
+  ✓ autenticación › exige una contraseña larga al registrarse sin llamar al servicio
+  ✓ autenticación › cierra la sesión
+  ✓ autenticación › traduce {"status":0,"message":"climaya-transport:network"}
+  ✓ autenticación › traduce {"status":0,"message":"climaya-transport:timeout"}
+  ✓ autenticación › traduce {"status":429,"code":"over_request_rate_limit"}
+  ✓ autenticación › traduce {"status":500,"code":"unexpected_failure"}
+  ✓ autenticación › traduce {"status":422,"code":"user_already_exists"}
+  ✓ createChunkedStorage › guarda y recupera una sesión grande
+  ✓ createChunkedStorage › no deja fragmentos viejos al guardar un valor menor
+  ✓ createChunkedStorage › elimina todo al cerrar sesión
+  ✓ createChunkedStorage › devuelve null si falta un fragmento
+
+Total: 144 aprobadas, 0 fallidas de 144

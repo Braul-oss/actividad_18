@@ -1,0 +1,100 @@
+Demostración de endpoints: ClimaYa → Supabase
+Servicio: https://ztmcboiiihiievuufmfh.supabase.co (HTTPS)
+Fecha: 2026-12-06T02:49:37.219Z
+
+[1] Consultar reportes sin sesión (lectura pública)
+    GET /rest/v1/reports?select=id,user_id,place_name,condition,temperature_c,comment,created_at,updated_at&order=created_at.desc&limit=3
+    Encabezados: apikey: <clave-publicable>
+    → HTTP 200 OK
+    Respuesta: [{"id":"4acf61a6-2d11-489a-bef9-a6b182d93740","user_id":"d9e3a8fe-0da0-4875-bd7f-8081cbe573c2","place_name":"Toluca","condition":"nublado","temperature_c":null,"comment":"PRUEBA_AUTOMATIZADA editado","created_at":"2026-12-06T02:48:21.844858+00:00","updated_at":"2026-12-06T02:48:23.110546+00:00"},{"i…
+
+[2] Crear la cuenta de prueba A
+    POST /auth/v1/signup
+    Encabezados: apikey: <clave-publicable>
+    Cuerpo: {"email":"climaya.demo.1796525378647112@example.com","password":"<oculta>"}
+    → HTTP 200 OK
+    Respuesta: {"access_token":"<token>","token_type":"bearer","user":{"id":"64cfc849-a792-413d-a782-1204a8d85cad"}}
+
+[3] Crear la cuenta de prueba B
+    POST /auth/v1/signup
+    Encabezados: apikey: <clave-publicable>
+    Cuerpo: {"email":"climaya.demo.1796525379124433@example.com","password":"<oculta>"}
+    → HTTP 200 OK
+    Respuesta: {"access_token":"<token>","token_type":"bearer","user":{"id":"c614e234-a4bf-4320-b050-59320d5ed0a2"}}
+
+[4] Crear un reporte SIN sesión (debe rechazarse)
+    POST /rest/v1/reports
+    Encabezados: apikey: <clave-publicable>
+    Cuerpo: {"place_name":"Toluca","condition":"lluvia","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints"}
+    → HTTP 401 Unauthorized
+    Respuesta: {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.reports TO anon;","message":"permission denied for table reports"}
+
+[5] Crear un reporte con información incompleta (debe rechazarse)
+    POST /rest/v1/reports
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"place_name":"Toluca","condition":"lluvia"}
+    → HTTP 400 Bad Request
+    Respuesta: {"code":"23502","details":null,"hint":null,"message":"null value in column \"comment\" of relation \"reports\" violates not-null constraint"}
+
+[6] Crear un reporte con un valor fuera de catálogo (debe rechazarse)
+    POST /rest/v1/reports
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"place_name":"Toluca","condition":"meteoritos","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints"}
+    → HTTP 400 Bad Request
+    Respuesta: {"code":"23514","details":null,"hint":null,"message":"new row for relation \"reports\" violates check constraint \"reports_condition_check\""}
+
+[7] Crear un reporte a nombre de otro usuario (debe rechazarse)
+    POST /rest/v1/reports
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"place_name":"Toluca","condition":"lluvia","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints","user_id":"64cfc849-a792-413d-a782-1204a8d85cad"}
+    → HTTP 403 Forbidden
+    Respuesta: {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.reports TO authenticated;","message":"permission denied for table reports"}
+
+[8] Crear un reporte con sesión (POST)
+    POST /rest/v1/reports?select=id,user_id,place_name,condition,temperature_c,comment,created_at,updated_at
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"place_name":"Toluca","condition":"lluvia","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints"}
+    → HTTP 201 Created
+    Respuesta: [{"id":"25cfa5f3-7504-4090-a742-27bb6d50cd83","user_id":"64cfc849-a792-413d-a782-1204a8d85cad","place_name":"Toluca","condition":"lluvia","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints","created_at":"2026-12-06T02:49:40.314026+00:00","updated_at":"2026-12-06T02:49:40.314026+00…
+
+[9] Volver a consultar: el reporte nuevo aparece
+    GET /rest/v1/reports?select=id,user_id,place_name,condition,temperature_c,comment,created_at,updated_at&id=eq.25cfa5f3-7504-4090-a742-27bb6d50cd83
+    Encabezados: apikey: <clave-publicable>
+    → HTTP 200 OK
+    Respuesta: [{"id":"25cfa5f3-7504-4090-a742-27bb6d50cd83","user_id":"64cfc849-a792-413d-a782-1204a8d85cad","place_name":"Toluca","condition":"lluvia","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo de endpoints","created_at":"2026-12-06T02:49:40.314026+00:00","updated_at":"2026-12-06T02:49:40.314026+00…
+
+[10] Editar el reporte de otro usuario (el servidor no modifica nada)
+    PATCH /rest/v1/reports?id=eq.25cfa5f3-7504-4090-a742-27bb6d50cd83&select=id,user_id,place_name,condition,temperature_c,comment,created_at,updated_at
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"comment":"PRUEBA_AUTOMATIZADA intento de B"}
+    → HTTP 200 OK
+    Respuesta: []
+
+[11] Cambiar el dueño del reporte (columna protegida)
+    PATCH /rest/v1/reports?id=eq.25cfa5f3-7504-4090-a742-27bb6d50cd83
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"user_id":"c614e234-a4bf-4320-b050-59320d5ed0a2"}
+    → HTTP 403 Forbidden
+    Respuesta: {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.reports TO authenticated;","message":"permission denied for table reports"}
+
+[12] Editar el reporte propio (PATCH)
+    PATCH /rest/v1/reports?id=eq.25cfa5f3-7504-4090-a742-27bb6d50cd83&select=id,user_id,place_name,condition,temperature_c,comment,created_at,updated_at
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    Cuerpo: {"condition":"nublado","comment":"PRUEBA_AUTOMATIZADA demo editada"}
+    → HTTP 200 OK
+    Respuesta: [{"id":"25cfa5f3-7504-4090-a742-27bb6d50cd83","user_id":"64cfc849-a792-413d-a782-1204a8d85cad","place_name":"Toluca","condition":"nublado","temperature_c":14.5,"comment":"PRUEBA_AUTOMATIZADA demo editada","created_at":"2026-12-06T02:49:40.314026+00:00","updated_at":"2026-12-06T02:49:40.983862+00:00"…
+
+[13] Borrar el reporte desde la app (sin permiso)
+    DELETE /rest/v1/reports?id=eq.25cfa5f3-7504-4090-a742-27bb6d50cd83
+    Encabezados: apikey: <clave-publicable>, Authorization: Bearer <token>
+    → HTTP 403 Forbidden
+    Respuesta: {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT DELETE ON public.reports TO authenticated;","message":"permission denied for table reports"}
+
+[14] Iniciar sesión con credenciales incorrectas
+    POST /auth/v1/token?grant_type=password
+    Encabezados: apikey: <clave-publicable>
+    Cuerpo: {"email":"climaya.noexiste@example.com","password":"<oculta>"}
+    → HTTP 400 Bad Request
+    Respuesta: {"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}
+
+Fin de la demostración.

@@ -1,19 +1,22 @@
 {
   "name": "climaya",
-  "version": "1.0.0",
-  "description": "Prototipo móvil de consulta del clima con la API pública de Open-Meteo",
+  "version": "1.1.0",
+  "description": "App móvil de clima (Open-Meteo) con reportes sincronizados en Supabase",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/metro-runtime": "~58.0.16",
-    "expo": "~58.0.22",
+    "@supabase/supabase-js": "^2.119.0",
+    "expo": "~58.0.23",
     "expo-constants": "~58.0.14",
-    "expo-linking": "~58.0.15",
-    "expo-router": "~58.0.29",
+    "expo-dev-client": "~58.0.20",
+    "expo-linking": "~58.0.16",
+    "expo-router": "~58.0.30",
+    "expo-secure-store": "~58.0.2",
     "expo-status-bar": "~58.0.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-safe-area-context": "~5.10.1",
+    "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "^0.21.4"
   },
@@ -23,7 +26,7 @@
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
-    "jest-expo": "~58.0.13",
+    "jest-expo": "~58.0.14",
     "marked": "^15.0.12",
     "playwright-core": "^1.49.1",
     "typescript": "~6.0.3"
@@ -39,7 +42,8 @@
     "test:integration": "jest --config jest.integration.config.js",
     "export:web": "expo export --platform web",
     "docs:pdf": "node scripts/generar-documentacion.js",
-    "entrega:zip": "node scripts/empaquetar.js"
+    "entrega:zip": "node scripts/empaquetar.js",
+    "entrega18:pdf": "node scripts/generar-entrega-18.js"
   },
   "private": true
 }

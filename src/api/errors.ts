@@ -10,6 +10,10 @@ export type ApiErrorKind =
   | 'bad_request' // HTTP 400 (la API rechazó los parámetros)
   | 'server' // HTTP 5xx u otro código inesperado
   | 'invalid_response' // JSON mal formado o con estructura inesperada
+  | 'unauthorized' // HTTP 401: falta la sesión o ya no es válida
+  | 'forbidden' // HTTP 403 o sin filas: el servidor no permite la operación
+  | 'auth_rejected' // el servicio rechazó el acceso; el mensaje es apto para mostrarse
+  | 'not_configured' // la app no tiene los datos de conexión del servicio remoto
   | 'aborted'; // la solicitud fue cancelada por la app (no se muestra)
 
 export class ApiError extends Error {
@@ -55,9 +59,17 @@ export function toUserMessage(error: unknown): string {
     case 'bad_request':
       return 'El servicio rechazó la consulta. Verifica los datos e intenta de nuevo.';
     case 'server':
-      return 'El servicio de clima no está disponible en este momento. Intenta más tarde.';
+      return 'El servicio no está disponible en este momento. Intenta más tarde.';
     case 'invalid_response':
       return 'Se recibió una respuesta inesperada del servicio. Intenta de nuevo más tarde.';
+    case 'unauthorized':
+      return 'Tu sesión no es válida o expiró. Inicia sesión de nuevo.';
+    case 'forbidden':
+      return 'No tienes permiso para realizar esta operación.';
+    case 'auth_rejected':
+      return error.message;
+    case 'not_configured':
+      return 'El servicio de reportes no está configurado en esta versión de la app.';
     case 'aborted':
       return 'La solicitud fue cancelada.';
   }

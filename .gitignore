@@ -3,9 +3,9 @@
 # dependencies
 node_modules/
 
-# entregables y evidencias (pesados)
-evidencias/
-entrega/
+# entregables pesados y estado temporal de las capturas
+entrega/*.zip
+evidencias/capturas/.estado.json
 
 # reportes de pruebas
 coverage/
@@ -37,7 +37,7 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files (URL/clave de Supabase y contraseña de la base de datos)
 .env*.local
 
 # typescript

@@ -1,0 +1,72 @@
+Verificación en el servicio remoto (Supabase · proyecto climaya-reportes)
+Consultas de solo lectura con: npx supabase db query --remote --read-only
+Fecha: 2026-12-06T03:10:03Z (5/12/2026, 21:10 hora de Ciudad de México)
+
+1. Registros guardados en public.reports (el dueño lo asigna el servidor a partir del token)
+
+  Registro 1
+    ciudad:      Toluca
+    condición:   tormenta
+    temperatura: 13.5 °C
+    comentario:  Ahora hay tormenta con truenos cerca de la UTVT.
+    dueño:       alumno.climaya.1796526211117@example.com
+    creado:      2026-12-05 21:05:21 (hora de Ciudad de México)
+    actualizado: 2026-12-05 21:07:11
+
+  Registro 2
+    ciudad:      Toluca
+    condición:   viento
+    temperatura: 11.0 °C
+    comentario:  Viento frío por la tarde en la zona de la UTVT.
+    dueño:       climaya.otro.dispositivo.1796525974069@example.com
+    creado:      2026-12-05 20:59:38 (hora de Ciudad de México)
+    actualizado: 2026-12-05 20:59:38
+
+  Registro 3
+    ciudad:      Ciudad de México
+    condición:   nublado
+    temperatura: 19.5 °C
+    comentario:  Nublado en el centro, sin lluvia por ahora.
+    dueño:       climaya.otro.dispositivo.1796525974069@example.com
+    creado:      2026-12-05 20:59:37 (hora de Ciudad de México)
+    actualizado: 2026-12-05 20:59:37
+
+  Registro 4
+    ciudad:      Monterrey
+    condición:   despejado
+    temperatura: 27.0 °C
+    comentario:  Cielo despejado y mucho calor al mediodía.
+    dueño:       climaya.otro.dispositivo.1796525974069@example.com
+    creado:      2026-12-05 20:59:35 (hora de Ciudad de México)
+    actualizado: 2026-12-05 20:59:35
+
+   El registro 1 se creó desde la app en el emulador (captura 09) con la cuenta alumno.climaya.*
+   y se editó con PATCH (captura 12): por eso "actualizado" es posterior a "creado".
+   Los registros 2 a 4 se crearon desde otra cuenta (scripts/sembrar-reportes.mjs).
+   El intento sin conexión (captura 08) no generó ningún registro duplicado.
+
+2. Seguridad a nivel de fila (RLS)
+  tabla   | rls_activo
+  --------+-----------
+  reports | true
+
+3. Políticas RLS
+  politica                            | operacion | roles                | condicion_using                         | with_check
+  ------------------------------------+-----------+----------------------+-----------------------------------------+----------------------------------------
+  Usuarios crean sus propios reportes | INSERT    | {authenticated}      |                                         | (( SELECT auth.uid() AS uid) = user_id)
+  Cualquiera puede consultar reportes | SELECT    | {anon,authenticated} | true                                    |
+  Usuarios editan solo sus reportes   | UPDATE    | {authenticated}      | (( SELECT auth.uid() AS uid) = user_id) | (( SELECT auth.uid() AS uid) = user_id)
+
+4. Permisos de tabla completa (DELETE en false: nadie puede borrar desde la app)
+  rol           | select_tabla | insert_tabla_completa | update_tabla_completa | delete_tabla
+  --------------+--------------+-----------------------+-----------------------+-------------
+  anon          | true         | false                 | false                 | false
+  authenticated | true         | false                 | false                 | false
+
+5. Permisos por columna (el cliente no puede escribir id, user_id ni fechas; al editar tampoco la ciudad)
+  rol           | permiso | columnas
+  --------------+---------+----------------------------------------------------------------------------------------------------------------
+  anon          | SELECT  | id, user_id, place_name, region, latitude, longitude, condition, temperature_c, comment, created_at, updated_at
+  authenticated | INSERT  | place_name, region, latitude, longitude, condition, temperature_c, comment
+  authenticated | SELECT  | id, user_id, place_name, region, latitude, longitude, condition, temperature_c, comment, created_at, updated_at
+  authenticated | UPDATE  | condition, temperature_c, comment

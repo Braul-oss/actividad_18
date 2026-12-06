@@ -1,0 +1,29 @@
+Pruebas de integración contra servicios reales — 2026-12-06T02:48:15.082Z
+Proyecto Supabase: climaya-reportes (https://ztmcboiiihiievuufmfh.supabase.co)
+
+Archivo: integration/api.integration.test.ts
+  ✓ Open-Meteo Geocoding API (en vivo) › encuentra Toluca con los campos esperados (1161 ms)
+  ✓ Open-Meteo Geocoding API (en vivo) › maneja búsquedas con acentos y espacios (291 ms)
+  ✓ Open-Meteo Geocoding API (en vivo) › devuelve lista vacía cuando no hay coincidencias (247 ms)
+  ✓ Open-Meteo Geocoding API (en vivo) › rechaza una búsqueda inválida sin llamar a la API (5 ms)
+  ✓ Open-Meteo Forecast API (en vivo) › obtiene clima actual y pronóstico de 7 días (413 ms)
+  ✓ Open-Meteo Forecast API (en vivo) › la API responde HTTP 400 ante coordenadas imposibles y se traduce a bad_request (112 ms)
+  ✓ Open-Meteo Forecast API (en vivo) › la app no envía coordenadas inválidas a la API (4 ms)
+
+Archivo: integration/supabase.integration.test.ts
+  ✓ Supabase real: reports › la conexión usa HTTPS (17 ms)
+  ✓ Supabase real: reports › un usuario crea un reporte y el servidor asigna el dueño (170 ms)
+  ✓ Supabase real: reports › el reporte aparece al volver a consultar, incluso sin sesión (151 ms)
+  ✓ Supabase real: reports › sin sesión no se puede crear (209 ms)
+  ✓ Supabase real: reports › sin sesión no se puede editar (161 ms)
+  ✓ Supabase real: reports › no se puede crear a nombre de otro usuario (140 ms)
+  ✓ Supabase real: reports › otro usuario no puede editar el reporte (472 ms)
+  ✓ Supabase real: reports › el dueño puede editar su reporte con PATCH (127 ms)
+  ✓ Supabase real: reports › el dueño no puede cambiar el dueño ni la ciudad (252 ms)
+  ✓ Supabase real: reports › no se puede borrar desde la app (121 ms)
+  ✓ Supabase real: reports › el servidor rechaza: comentario vacío (121 ms)
+  ✓ Supabase real: reports › el servidor rechaza: condición desconocida (117 ms)
+  ✓ Supabase real: reports › el servidor rechaza: sin comentario (125 ms)
+  ✓ Supabase real: reports › el servidor rechaza un inicio de sesión incorrecto (125 ms)
+
+Total: 21 aprobadas, 0 fallidas, 0 omitidas de 21

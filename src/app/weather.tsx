@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { isApiError, toUserMessage } from '../api/errors';
@@ -56,8 +56,16 @@ export default function WeatherScreen() {
     return () => controller.abort();
   }, [location, request]);
 
+  // El aviso de error está al inicio de la pantalla: si una actualización falla
+  // mientras se ve la parte de abajo, se desplaza hacia arriba para que se vea.
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    if (error && forecast) scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [error, forecast]);
+
   const refresh = () => {
     setRefreshing(true);
+    setError(null);
     setRequest((r) => ({ id: r.id + 1, force: true }));
   };
 
@@ -117,6 +125,7 @@ export default function WeatherScreen() {
     <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title }} />
       <ScrollView
+        ref={scrollRef}
         testID="weather-scroll"
         contentContainerStyle={styles.content}
         refreshControl={
@@ -154,6 +163,25 @@ export default function WeatherScreen() {
         </View>
 
         {daily.length > 0 ? <DailyList days={daily} /> : null}
+
+        <Pressable
+          testID="open-city-reports"
+          onPress={() =>
+            router.push({
+              pathname: '/reports',
+              params: {
+                place: name,
+                region,
+                lat: String(location.value.latitude),
+                lon: String(location.value.longitude),
+              },
+            })
+          }
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.reportsLink, pressed && styles.reportsLinkPressed]}
+        >
+          <Text style={styles.reportsLinkText}>📝  Ver y enviar reportes de {name}</Text>
+        </Pressable>
 
         <View style={styles.updateCard}>
           <Text style={styles.updateText} testID="updated-at">
@@ -193,6 +221,16 @@ const styles = StyleSheet.create({
   },
   bannerText: { color: colors.warning, fontSize: 13, lineHeight: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  reportsLink: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    alignItems: 'center',
+  },
+  reportsLinkPressed: { backgroundColor: colors.surfaceMuted },
+  reportsLinkText: { color: colors.primary, fontWeight: '700', fontSize: 14, textAlign: 'center' },
   updateCard: { alignItems: 'center', gap: spacing.sm },
   updateText: { fontSize: 12, color: colors.textMuted, textAlign: 'center', lineHeight: 18 },
   refreshButton: {
